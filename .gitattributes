@@ -1,0 +1,8 @@
+# 统一换行：文本文件一律 LF（cmd/ 下是 fnOS 上执行的 bash 脚本，CRLF 会导致执行失败）
+* text=auto eol=lf
+
+# 二进制文件不做换行转换
+*.png binary
+*.PNG binary
+app/server/node binary
+*.fpk binary

@@ -1,0 +1,13 @@
+{
+  "name": "fn-lightup-qa",
+  "version": "1.0.0",
+  "private": true,
+  "description": "fn-lightup 端到端测试与截图脚本（puppeteer-core）",
+  "scripts": {
+    "test": "node test.mjs",
+    "shots": "node shots.mjs"
+  },
+  "dependencies": {
+    "puppeteer-core": "^26.3.0"
+  }
+}

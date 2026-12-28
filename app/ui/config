@@ -1,0 +1,15 @@
+{
+  ".url": {
+    "fn-lightup.main": {
+      "title": "点亮中国",
+      "desc": "点亮中国地图，按省份与城市记录你的版图",
+      "icon": "images/icon_{0}.png",
+      "type": "iframe",
+      "protocol": "",
+      "gatewaySocket": "fn-lightup.sock",
+      "gatewayPrefix": "/app/fn-lightup",
+      "url": "/app/fn-lightup",
+      "allUsers": true
+    }
+  }
+}

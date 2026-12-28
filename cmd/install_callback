@@ -1,0 +1,3 @@
+#!/bin/bash
+# fn-lightup install_callback
+exit 0

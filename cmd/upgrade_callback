@@ -1,0 +1,3 @@
+#!/bin/bash
+# fn-lightup upgrade_callback
+exit 0

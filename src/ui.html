@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0A1122">
+<title>点亮中国</title>
+<link rel="icon" href="images/icon_64.png">
+<style>
+/* ============ Base ============ */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0; height:100%; background:#05070E;}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","HarmonyOS Sans SC","Microsoft YaHei UI","Microsoft YaHei","Noto Sans SC",sans-serif; -webkit-font-smoothing:antialiased; color:#F5F2EA; overflow:hidden;}
+button{font-family:inherit;}
+svg{flex:none;}
+
+.app{position:relative; width:100%; height:100vh; height:100dvh; overflow:hidden; display:flex; flex-direction:column;
+  font-size:14px; line-height:1.4; color:#F5F2EA; user-select:none;
+  --map-ratio:1.3966;
+  background:
+    radial-gradient(120% 38% at 50% 102%, rgba(255,150,60,.10), transparent 62%),
+    radial-gradient(95% 42% at 50% 0%, rgba(80,110,220,.17), transparent 66%),
+    linear-gradient(180deg,#0C1428 0%, #0A1122 55%, #080D1A 100%);}
+
+/* ============ Header ============ */
+.top{flex:none; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; padding:18px 20px 0;}
+.brand{display:flex; align-items:center; gap:11px; min-width:0;}
+.logo{flex:none; width:38px; height:38px; border-radius:12px; background:linear-gradient(160deg,#FFD877,#FF8E38); color:#2A1703; display:flex; align-items:center; justify-content:center; box-shadow:0 8px 18px -6px rgba(255,150,60,.6);}
+.logo svg{width:20px; height:20px;}
+.eyebrow{font-size:9px; letter-spacing:2.4px; color:#7C89AD; font-weight:700; white-space:nowrap;}
+.app-title{margin:2px 0 0; font-size:23px; font-weight:800; letter-spacing:1.2px; line-height:1.15; color:#F7F3EA; white-space:nowrap;}
+.account{flex:none; display:flex; align-items:center; gap:8px; height:40px; padding:0 12px 0 6px; border-radius:999px; border:1px solid rgba(255,255,255,.1); background:rgba(255,255,255,.05); color:#DCE2F2; cursor:pointer; transition:background .2s, transform .15s; max-width:58%;}
+.account:hover{background:rgba(255,255,255,.1);}
+.account:active{transform:scale(.97);}
+.avatar{width:28px; height:28px; border-radius:50%; background:linear-gradient(160deg,#5B78D8,#33488F); color:#fff; font-size:12px; font-weight:800; display:flex; align-items:center; justify-content:center; flex:none;}
+.acc-txt{display:flex; flex-direction:column; align-items:flex-start; line-height:1.15; min-width:0;}
+.acc-txt b{font-size:12px; font-weight:700; max-width:110px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.acc-txt small{font-size:9.5px; color:#8A96B8; margin-top:2px; white-space:nowrap;}
+
+.stats{order:3; flex:1 0 100%; margin:14px 0 0; padding:13px 16px; border-radius:22px; position:relative;
+  background:linear-gradient(180deg, rgba(34,47,80,.86), rgba(20,30,54,.86));
+  border:1px solid rgba(255,255,255,.09);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08), 0 14px 30px -20px rgba(0,0,0,.8);
+  display:grid; grid-template-columns:1.15fr 1fr 1fr;}
+.stat + .stat{border-left:1px solid rgba(255,255,255,.07); padding-left:14px;}
+.stat-val{display:flex; align-items:baseline; gap:2px; line-height:1;}
+.stat-val b{font-size:24px; font-weight:800; color:#F7F3EA; letter-spacing:.2px; font-variant-numeric:tabular-nums; transition:color .3s;}
+.stat:first-child .stat-val b{background:linear-gradient(180deg,#FFE3A3,#FFA544); -webkit-background-clip:text; background-clip:text; color:transparent;}
+.stat-val i{font-style:normal; font-size:11px; color:#8A96B8; font-weight:600;}
+.stat-lbl{margin-top:6px; font-size:11px; color:#8A96B8; letter-spacing:.3px;}
+.pbar{grid-column:1/-1; height:5px; border-radius:3px; background:rgba(255,255,255,.08); margin-top:12px; overflow:hidden;}
+.pbar i{display:block; height:100%; width:0%; border-radius:3px; background:linear-gradient(90deg,#FFD36E,#FF8A3D); box-shadow:0 0 10px rgba(255,160,70,.8); transition:width .55s cubic-bezier(.2,.8,.2,1);}
+
+/* ============ Layout ============ */
+.layout{flex:1; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; display:flex; flex-direction:column; padding-bottom:12px; scrollbar-width:thin; scrollbar-color:rgba(255,255,255,.16) transparent;}
+.mapcard{flex:none; display:flex; flex-direction:column; min-width:0;}
+.maphead{display:flex; flex-direction:column; gap:2px; padding:10px 0 0;}
+.mh-title{display:none;}
+
+.mapbox{padding:2px 2px 0; position:relative;}
+.map-stage{position:relative; margin:0 auto; width:100%;}
+.map-svg{display:block; width:100%; height:auto;}
+.prov{fill:#1A2440; stroke:#34446D; stroke-width:2.3; stroke-linejoin:round; transition:fill .35s, stroke .35s, filter .35s; cursor:pointer;}
+.prov.off:hover{fill:#27375C; stroke:#667DBF;}
+.prov.partial{stroke:#F7B765; stroke-width:2; filter:drop-shadow(0 0 6px rgba(242,160,70,.42));}
+.prov.full{stroke:#FFE7B2; stroke-width:1.9; filter:drop-shadow(0 0 8px rgba(255,168,64,.62));}
+.jd{fill:#7E90BB; opacity:.8; pointer-events:none;}
+.labels text{font-size:24px; font-weight:700; letter-spacing:1px; text-anchor:middle; dominant-baseline:central; pointer-events:none; paint-order:stroke; stroke-linejoin:round; fill:#8E9BC0; stroke:rgba(6,10,22,.55); stroke-width:4px;}
+.labels text.full,.labels text.partial{fill:#2B1804; font-weight:800; stroke:rgba(255,238,214,.62); stroke-width:5px;}
+
+.inset{position:absolute; right:0; bottom:2px; width:82px; padding:3px 3px 2px; border-radius:10px; background:rgba(7,12,24,.84); border:1px solid rgba(255,255,255,.14); box-shadow:0 6px 16px rgba(0,0,0,.4);}
+.inset svg{display:block; width:100%; height:auto;}
+.inset span{display:block; text-align:center; font-size:8.5px; color:#A7B2D0; letter-spacing:1.5px; line-height:14px; margin-top:1px;}
+.inset .prov{stroke-width:3; stroke-linejoin:round;}
+.inset .prov.off{stroke:#3B4B77;}
+.inset .jd{opacity:.85;}
+
+.legend{display:flex; align-items:center; gap:11px; padding:4px 14px 0; font-size:11px; color:#8A96B8; white-space:nowrap;}
+.legend span{display:inline-flex; align-items:center; gap:5px;}
+.legend .dot{width:8px; height:8px; border-radius:50%; display:inline-block;}
+.dot.off{background:#22305A; border:1px solid #44599A;}
+.dot.part{background:#C9862F;}
+.dot.full{background:linear-gradient(135deg,#FFD877,#FF8E38); box-shadow:0 0 8px rgba(255,160,70,.8);}
+.legend .link{margin-left:auto; background:none; border:none; padding:4px 0 4px 8px; color:#FFD36E; font-size:11.5px; font-weight:600; cursor:pointer; letter-spacing:.2px;}
+.legend .link:hover{color:#FFE2A6;}
+
+/* ============ Side: recent + province list ============ */
+.side{display:flex; flex-direction:column; min-height:0;}
+.recent{margin:12px 20px 0; display:flex; flex-direction:column;}
+.empty{display:flex; gap:12px; align-items:center; padding:12px 14px; border-radius:18px; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.07);}
+.empty-ic{flex:none; width:40px; height:40px; border-radius:13px; background:rgba(255,198,92,.13); border:1px solid rgba(255,198,92,.28); color:#FFCE78; display:flex; align-items:center; justify-content:center;}
+.empty-ic svg{width:20px; height:20px;}
+.empty b{display:block; font-size:13px; font-weight:700; letter-spacing:.2px;}
+.empty p{margin:3px 0 0; font-size:11px; line-height:1.55; color:#8A96B8;}
+.empty p em{font-style:normal; color:#FFD58A;}
+.tips{display:flex; gap:8px; margin-top:10px;}
+.tip{flex:1; display:flex; align-items:center; justify-content:center; gap:6px; height:40px; border-radius:13px; background:rgba(255,255,255,.028); border:1px solid rgba(255,255,255,.06); font-size:11px; color:#93A0C0; letter-spacing:.2px; white-space:nowrap;}
+.tip i{font-style:normal; width:17px; height:17px; border-radius:50%; background:rgba(255,198,92,.14); color:#FFCE7E; font-size:10px; font-weight:800; display:flex; align-items:center; justify-content:center; flex:none;}
+.rhead{display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; padding:0 2px;}
+.rhead b{font-size:12.5px; font-weight:700; color:#A8B3D0; letter-spacing:.5px;}
+.rhead .rmeta{display:inline-flex; align-items:center; gap:8px; font-size:11px; color:#6E7BA0;}
+.rhead .rsaved{display:inline-flex; align-items:center; gap:4px; color:#7FE3CB; font-weight:600;}
+.rhead .rsaved svg{width:11px; height:11px;}
+.rcards{display:flex; gap:9px; overflow-x:auto; scrollbar-width:none; padding-bottom:2px;}
+.rcards::-webkit-scrollbar{display:none;}
+.rcard{flex:1 0 104px; min-width:0; text-align:left; padding:10px 11px 11px; border-radius:16px; cursor:pointer; color:inherit; transition:transform .15s;
+  background:linear-gradient(160deg, rgba(255,255,255,.075), rgba(255,255,255,.025)); border:1px solid rgba(255,255,255,.09);}
+.rcard:hover{transform:translateY(-2px);}
+.rcard.partial{border-color:rgba(240,165,80,.3); background:linear-gradient(160deg, rgba(200,125,48,.22), rgba(255,255,255,.03));}
+.rcard.full{border-color:rgba(255,205,120,.3); background:linear-gradient(160deg, rgba(255,180,80,.18), rgba(255,255,255,.03));}
+.rc-top{display:flex; justify-content:space-between; align-items:center; gap:4px;}
+.rc-name{font-size:14px; font-weight:800; letter-spacing:.3px; white-space:nowrap;}
+.rc-pill{font-size:9px; font-weight:700; padding:2px 5px; border-radius:6px; white-space:nowrap; letter-spacing:.2px;}
+.rcard.full .rc-pill{background:rgba(255,205,110,.2); color:#FFD98F;}
+.rcard.partial .rc-pill{background:rgba(240,165,80,.2); color:#FFC07E;}
+.rc-sub{margin-top:6px; font-size:10.5px; color:#99A5C4; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.rc-bar{margin-top:8px; height:3px; border-radius:2px; background:rgba(255,255,255,.1); overflow:hidden;}
+.rc-bar i{display:block; height:100%; border-radius:2px; background:linear-gradient(90deg,#FFD36E,#FF8A3D);}
+.rcard.partial .rc-bar i{background:linear-gradient(90deg,#E9A653,#BE7C2F);}
+
+/* ============ Bottom nav (mobile) ============ */
+.nav{flex:none; display:flex; padding:4px 26px calc(14px + env(safe-area-inset-bottom)); position:relative; z-index:3; background:linear-gradient(180deg, rgba(9,14,28,0), rgba(9,14,28,.94) 38%);}
+.tab{flex:1; background:none; border:none; display:flex; flex-direction:column; align-items:center; gap:3px; padding:6px 0 2px; color:#65729A; font-size:10px; font-weight:600; cursor:pointer; letter-spacing:.5px;}
+.tab svg{width:22px; height:22px;}
+.tab.on{color:#FFD36E;}
+.tab.on svg{filter:drop-shadow(0 0 6px rgba(255,170,70,.55));}
+
+/* ============ Overlay & sheets ============ */
+.scrim{position:absolute; inset:0; z-index:25; background:rgba(3,6,14,.56); -webkit-backdrop-filter:blur(2px); backdrop-filter:blur(2px); opacity:0; pointer-events:none; transition:opacity .32s;}
+.scrim.show{opacity:1; pointer-events:auto;}
+
+.sheet{position:absolute; left:0; right:0; bottom:0; z-index:30; border-radius:28px 28px 0 0; padding:8px 20px 22px;
+  background:linear-gradient(180deg,#1A2540 0%, #111A30 55%, #0E1628 100%);
+  border-top:1px solid rgba(255,255,255,.11);
+  box-shadow:0 -22px 60px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.06);
+  transform:translateY(104%); transition:transform .46s cubic-bezier(.2,.86,.24,1);}
+.sheet.open{transform:translateY(0);}
+.grab{width:40px; height:4px; border-radius:2px; background:rgba(255,255,255,.22); margin:0 auto 10px;}
+.sh-head{display:flex; justify-content:space-between; align-items:flex-start;}
+.sh-title-row{display:flex; align-items:center; gap:8px;}
+.sh-title-row h3{margin:0; font-size:22px; font-weight:800; letter-spacing:.6px;}
+.pill-state{font-size:10px; font-weight:700; padding:3px 8px; border-radius:999px; letter-spacing:.3px; background:rgba(255,255,255,.07); color:#8A96B8; border:1px solid rgba(255,255,255,.08); white-space:nowrap; transition:all .25s;}
+.pill-state.partial{background:rgba(224,150,70,.16); color:#FFC07E; border-color:rgba(240,165,80,.35);}
+.pill-state.full{background:rgba(255,200,100,.16); color:#FFD98F; border-color:rgba(255,205,120,.4);}
+.sh-sub{margin:5px 0 0; font-size:11.5px; color:#8A96B8; letter-spacing:.2px;}
+.close{width:32px; height:32px; border-radius:50%; border:none; background:rgba(255,255,255,.07); color:#B9C2DC; display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; flex:none; transition:background .2s;}
+.close:hover{background:rgba(255,255,255,.13);}
+.close svg{width:15px; height:15px;}
+
+.tcard{display:flex; align-items:center; gap:11px; margin-top:14px; padding:11px 12px; border-radius:17px; background:rgba(255,255,255,.045); border:1px solid rgba(255,255,255,.075);}
+.tcard-ic{flex:none; width:36px; height:36px; border-radius:11px; background:rgba(255,198,92,.14); border:1px solid rgba(255,198,92,.22); color:#FFCE78; display:flex; align-items:center; justify-content:center;}
+.tcard-ic svg{width:19px; height:19px;}
+.tcard-txt{flex:1; min-width:0;}
+.tcard-txt b{display:block; font-size:14.5px; font-weight:700; letter-spacing:.3px;}
+.tcard-txt span{display:block; margin-top:2px; font-size:11px; color:#8A96B8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.switch{flex:none; width:48px; height:29px; border-radius:15px; border:none; background:rgba(255,255,255,.16); position:relative; cursor:pointer; padding:0; transition:background .28s, box-shadow .28s;}
+.switch i{position:absolute; top:3px; left:3px; width:23px; height:23px; border-radius:50%; background:#E9EDF7; box-shadow:0 2px 5px rgba(0,0,0,.35); transition:transform .28s cubic-bezier(.3,1.4,.5,1), background .28s;}
+.switch.on{background:linear-gradient(90deg,#FFC65C,#FF8E38); box-shadow:0 0 14px rgba(255,160,70,.45);}
+.switch.on i{transform:translateX(19px); background:#FFFBF2;}
+
+.dd{margin-top:14px;}
+.dd-head{display:flex; justify-content:space-between; align-items:center; padding:0 2px;}
+.dd-label{font-size:12.5px; font-weight:700; color:#A9B4D2; letter-spacing:.4px;}
+.dd-count{font-size:11.5px; color:#7F8CAF; transition:color .2s;}
+.dd-count.on{color:#FFCE7E;}
+.dd-field{margin-top:8px; width:100%; min-height:48px; display:flex; align-items:center; gap:6px; padding:6px 12px; border-radius:14px; cursor:pointer; background:#0C1426; border:1px solid rgba(255,255,255,.11); transition:border-color .25s, box-shadow .25s;}
+.dd-field:hover{border-color:rgba(255,255,255,.2);}
+.dd.open .dd-field{border-color:rgba(255,198,92,.55); box-shadow:0 0 0 3px rgba(255,198,92,.1);}
+.dd-value{flex:1; min-width:0; display:flex; align-items:center; gap:6px; overflow:hidden; height:24px;}
+.dd-value .ph{color:#65729A; font-size:13px; white-space:nowrap;}
+.chip-city{flex:none; display:inline-flex; align-items:center; gap:3px; height:24px; padding:0 5px 0 8px; border-radius:8px; font-size:11.5px; font-weight:600; color:#FFE0A6; background:rgba(255,198,92,.14); border:1px solid rgba(255,198,92,.34); white-space:nowrap;}
+.chip-city i{font-style:normal; width:14px; height:14px; border-radius:50%; background:rgba(255,224,166,.18); color:#FFE8BF; display:inline-flex; align-items:center; justify-content:center; font-size:12px; line-height:1; cursor:pointer; transition:background .15s;}
+.chip-city i:hover{background:rgba(255,120,100,.45);}
+.chip-more{flex:none; font-size:11px; color:#FFD08A; font-weight:700; padding-left:2px;}
+.dd-chev{flex:none; width:18px; height:18px; color:#8A96B8; transition:transform .3s, color .2s;}
+.dd.open .dd-chev{transform:rotate(180deg); color:#FFD36E;}
+
+.dd-panel{margin-top:8px; border-radius:16px; background:#0D1529; border:1px solid rgba(255,255,255,.1); box-shadow:0 18px 40px -18px rgba(0,0,0,.85); overflow:hidden; max-height:0; opacity:0; transform:translateY(-6px); transition:max-height .34s cubic-bezier(.2,.8,.2,1), opacity .25s, transform .3s; pointer-events:none;}
+.dd.open .dd-panel{max-height:300px; opacity:1; transform:none; pointer-events:auto;}
+.dd-search{display:flex; align-items:center; gap:8px; padding:0 12px; height:42px; border-bottom:1px solid rgba(255,255,255,.07);}
+.dd-search svg{width:15px; height:15px; color:#6E7BA0; flex:none;}
+.dd-search input{flex:1; min-width:0; background:none; border:none; outline:none; color:#F2EFE8; font-size:13px; font-family:inherit; user-select:text;}
+.dd-search input::placeholder{color:#5E6B8F;}
+.dd-list{max-height:172px; overflow-y:auto; padding:4px 6px; scrollbar-width:thin; scrollbar-color:rgba(255,255,255,.18) transparent;}
+.dd-list::-webkit-scrollbar{width:4px;}
+.dd-list::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18); border-radius:2px;}
+.dd-row{width:100%; display:flex; align-items:center; gap:10px; height:41px; padding:0 8px; border-radius:10px; background:none; border:none; color:#D5DBEE; font-size:13.5px; text-align:left; cursor:pointer; letter-spacing:.2px;}
+.dd-row:hover{background:rgba(255,255,255,.045);}
+.dd-row .cb{flex:none; width:19px; height:19px; border-radius:6px; border:1.5px solid rgba(255,255,255,.26); display:flex; align-items:center; justify-content:center; color:transparent; transition:all .18s;}
+.dd-row .cb svg{width:12px; height:12px;}
+.dd-row.sel{background:rgba(255,198,92,.085); color:#FFF4DF;}
+.dd-row.sel .cb{background:linear-gradient(135deg,#FFD36E,#FF9A3C); border-color:transparent; color:#2A1804;}
+.dd-empty{padding:26px 0; text-align:center; font-size:12px; color:#6E7BA0;}
+.dd-foot{display:flex; justify-content:space-between; padding:6px 14px 8px; border-top:1px solid rgba(255,255,255,.06);}
+.dd-foot button{background:none; border:none; color:#FFCE7E; font-size:11.5px; font-weight:600; cursor:pointer; padding:3px 2px; letter-spacing:.3px;}
+.dd-foot button.mute{color:#8A96B8;}
+
+.dd-hint{display:flex; align-items:center; gap:6px; margin:10px 2px 0; font-size:11px; color:#8794B6; line-height:1.4; min-height:16px; transition:color .25s;}
+.dd-hint i{flex:none; width:6px; height:6px; border-radius:50%; background:#4C5B85; transition:all .25s;}
+.dd-hint.partial{color:#F0B672;}
+.dd-hint.partial i{background:#E09A45; box-shadow:0 0 6px rgba(224,154,69,.7);}
+.dd-hint.full{color:#FFD48C;}
+.dd-hint.full i{background:#FFC65C; box-shadow:0 0 7px rgba(255,180,70,.85);}
+
+.sh-actions{display:flex; gap:10px; margin-top:14px;}
+.btn{height:49px; border-radius:16px; border:none; font-size:15px; font-weight:700; cursor:pointer; letter-spacing:.6px; transition:transform .15s, opacity .2s, filter .2s;}
+.btn:active{transform:scale(.97);}
+.btn.ghost{flex:1; background:rgba(255,255,255,.06); color:#C3CBE3; border:1px solid rgba(255,255,255,.08);}
+.btn.ghost:hover{background:rgba(255,255,255,.1);}
+.btn.primary{flex:1.65; color:#2A1703; background:linear-gradient(100deg,#FFD877 0%,#FFAA48 55%,#FF8C36 100%); box-shadow:0 10px 24px -8px rgba(255,150,60,.6), inset 0 1px 0 rgba(255,255,255,.45);}
+.btn.primary:hover{filter:brightness(1.05);}
+.btn.primary.danger{background:rgba(255,120,120,.12); color:#FF9A9A; border:1px solid rgba(255,120,120,.32); box-shadow:none;}
+.btn.primary:disabled{opacity:.4; box-shadow:none; cursor:not-allowed; filter:saturate(.4);}
+
+.list-sheet{padding-bottom:26px;}
+.list-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:14px; max-height:min(432px, 56dvh); overflow-y:auto; padding:2px; scrollbar-width:none;}
+.list-grid::-webkit-scrollbar{display:none;}
+.pchip{height:42px; border-radius:12px; border:1px solid rgba(255,255,255,.08); background:rgba(255,255,255,.045); color:#CDD5EB; font-size:13px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px; padding:0 4px; letter-spacing:.2px; transition:background .15s, transform .15s;}
+.pchip:hover{background:rgba(255,255,255,.09);}
+.pchip:active{transform:scale(.96);}
+.pchip .sdot{width:6px; height:6px; border-radius:50%; background:#3D4C76; flex:none;}
+.pchip.partial{border-color:rgba(240,165,80,.38); color:#FFD2A0; background:rgba(200,125,48,.12);}
+.pchip.partial .sdot{background:#E09A45;}
+.pchip.full{border-color:rgba(255,205,120,.45); color:#FFE2AC; background:rgba(255,180,80,.13);}
+.pchip.full .sdot{background:#FFC65C; box-shadow:0 0 6px rgba(255,180,70,.9);}
+
+/* ============ Me sheet ============ */
+.me-card{display:flex; align-items:center; gap:12px; margin-top:14px; padding:14px; border-radius:18px; background:rgba(255,255,255,.045); border:1px solid rgba(255,255,255,.075);}
+.me-avatar{flex:none; width:48px; height:48px; border-radius:50%; background:linear-gradient(160deg,#5B78D8,#33488F); color:#fff; font-size:20px; font-weight:800; display:flex; align-items:center; justify-content:center; box-shadow:0 8px 18px -8px rgba(60,90,200,.7);}
+.me-id{flex:1; min-width:0;}
+.me-id b{display:block; font-size:17px; font-weight:800; letter-spacing:.3px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.me-id span{display:block; margin-top:3px; font-size:11.5px; color:#8A96B8;}
+.me-stats{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px;}
+.me-stats div{padding:11px 10px; border-radius:14px; background:rgba(255,255,255,.035); border:1px solid rgba(255,255,255,.07); text-align:center;}
+.me-stats b{display:block; font-size:18px; font-weight:800; color:#FFD58A; font-variant-numeric:tabular-nums; line-height:1.3; white-space:nowrap;}
+.me-stats span{display:block; margin-top:4px; font-size:10.5px; color:#8A96B8;}
+.me-note{display:flex; gap:8px; align-items:flex-start; margin:12px 2px 0; font-size:11.5px; line-height:1.65; color:#8794B6;}
+.me-note svg{width:14px; height:14px; margin-top:2px; color:#7FE3CB;}
+
+/* ============ Toast & fatal ============ */
+.toast{position:absolute; z-index:50; bottom:88px; left:50%; transform:translate(-50%,14px); display:flex; align-items:center; gap:7px; padding:9px 15px 9px 12px; border-radius:999px; font-size:12.5px; font-weight:600; color:#FFE7BF; white-space:nowrap; max-width:calc(100% - 32px);
+  background:rgba(24,34,60,.96); border:1px solid rgba(255,198,92,.38); box-shadow:0 14px 34px rgba(0,0,0,.55), 0 0 0 4px rgba(255,180,70,.06); opacity:0; pointer-events:none; transition:opacity .3s, transform .35s cubic-bezier(.2,.9,.3,1.1);}
+.toast.show{opacity:1; transform:translate(-50%,0);}
+.toast svg{width:15px; height:15px; color:#FFC65C;}
+.toast.err{border-color:rgba(255,120,120,.45); color:#FFD4D4;}
+.toast.err svg{color:#FF8A8A;}
+.toast span{overflow:hidden; text-overflow:ellipsis;}
+
+.fatal{position:absolute; inset:0; z-index:80; display:none; align-items:center; justify-content:center; padding:24px; background:rgba(5,7,14,.88); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px);}
+.fatal.show{display:flex;}
+.fatal-card{width:100%; max-width:340px; text-align:center; padding:28px 22px 24px; border-radius:24px; background:linear-gradient(180deg,#1A2540,#111A30); border:1px solid rgba(255,255,255,.12); box-shadow:0 30px 70px rgba(0,0,0,.6);}
+.fatal-ic{width:46px; height:46px; margin:0 auto 14px; border-radius:50%; background:rgba(255,120,120,.14); border:1px solid rgba(255,120,120,.35); color:#FF9A9A; font-size:22px; font-weight:800; display:flex; align-items:center; justify-content:center;}
+.fatal-card h3{margin:0 0 8px; font-size:17px; font-weight:800; letter-spacing:.4px;}
+.fatal-card p{margin:0 0 18px; font-size:12.5px; line-height:1.7; color:#96A1BF; word-break:break-word;}
+.fatal-card .btn{width:100%; flex:none;}
+
+/* ============ PC / wide screen ============ */
+@media (min-width:1024px){
+  .app{background:radial-gradient(90% 60% at 68% 0%, rgba(80,110,220,.15), transparent 62%), linear-gradient(180deg,#0B1326 0%, #090F1E 100%);}
+  .top{flex-wrap:nowrap; height:74px; padding:0 26px; gap:20px; border-bottom:1px solid rgba(255,255,255,.07);}
+  .app-title{font-size:20px; margin:2px 0 0; letter-spacing:1px;}
+  .stats{order:0; flex:none; margin:0 0 0 auto; padding:0; border:none; border-radius:0; background:none; box-shadow:none; display:flex; align-items:center; gap:24px;}
+  .stat + .stat{border-left:none; padding-left:0;}
+  .stat-val b{font-size:21px;}
+  .pbar{grid-column:auto; width:150px; height:6px; margin:0 0 0 4px;}
+  .account{height:38px; max-width:none;}
+  .acc-txt b{max-width:140px;}
+
+  .layout{flex:1; min-height:0; overflow:hidden; display:flex; flex-direction:row; gap:18px; padding:18px 22px 20px;}
+  .mapcard{flex:1; min-width:0; display:flex; flex-direction:column; background:rgba(255,255,255,.028); border:1px solid rgba(255,255,255,.07); border-radius:24px; padding:16px 22px 6px;}
+  .maphead{flex:0 0 auto; flex-direction:row; justify-content:space-between; align-items:flex-start; padding:0;}
+  .mh-title{display:block;}
+  .mh-title b{display:block; font-size:15px; font-weight:700; letter-spacing:.5px;}
+  .mh-title span{display:block; margin-top:4px; font-size:11.5px; color:#8A96B8;}
+  .legend{padding:4px 0 0; gap:14px; font-size:11.5px;}
+  .only-mobile{display:none !important;}
+  .mapbox{flex:1; min-height:0; padding:0; display:flex; align-items:center; justify-content:center;}
+  .map-stage{width:100%; max-width:calc((100dvh - 200px) * var(--map-ratio));}
+  .labels text{font-size:15px; letter-spacing:.5px; stroke-width:3px;}
+  .labels text.full,.labels text.partial{stroke-width:3.2px;}
+  .inset{width:120px; padding:5px 5px 4px; bottom:0; right:0;}
+  .inset span{font-size:11px; line-height:18px; letter-spacing:2px;}
+
+  .side{width:340px; flex:none; display:flex; flex-direction:column; gap:14px; min-height:0;}
+  .recent{margin:0;}
+  .side .empty{padding:13px 14px;}
+  .list-sheet{position:static; transform:none; border-radius:20px; padding:14px; background:rgba(255,255,255,.035); border:1px solid rgba(255,255,255,.07); box-shadow:none; overflow:hidden; display:flex; flex-direction:column; flex:1; min-height:0; transition:none;}
+  .list-sheet .grab,.list-sheet .close{display:none;}
+  .list-sheet .sh-title-row h3{font-size:15px; font-weight:700; letter-spacing:.5px;}
+  .list-sheet .sh-sub{margin-top:3px; font-size:11px;}
+  .list-grid{grid-template-columns:repeat(4,1fr); gap:6px; margin-top:10px; max-height:none; overflow-y:auto; min-height:0; padding:0 2px 0 0; flex:1; align-content:start; scrollbar-width:thin; scrollbar-color:rgba(255,255,255,.16) transparent;}
+  .pchip{height:36px; font-size:12.5px; border-radius:10px;}
+
+  .nav{display:none;}
+
+  .sheet{border-radius:24px;}
+  .light-sheet{top:14px; right:14px; bottom:14px; left:auto; width:376px; padding:10px 20px 20px; transform:translateX(114%); border:1px solid rgba(255,255,255,.12); box-shadow:0 24px 70px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.06);}
+  .light-sheet.open{transform:none;}
+  .light-sheet .grab{display:none;}
+  .dd-list{max-height:212px;}
+  .dd.open .dd-panel{max-height:360px;}
+
+  .me-sheet{left:50%; right:auto; top:50%; bottom:auto; width:380px; border:1px solid rgba(255,255,255,.12); transform:translate(-50%,-46%) scale(.96); opacity:0; pointer-events:none; transition:transform .34s cubic-bezier(.2,.86,.24,1), opacity .25s;}
+  .me-sheet.open{transform:translate(-50%,-50%) scale(1); opacity:1; pointer-events:auto;}
+  .me-sheet .grab{display:none;}
+
+  .toast{bottom:24px;}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="top">
+    <div class="brand">
+      <span class="logo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 3.5l1.7 5 5 1.7-5 1.7-1.7 5-1.7-5-5-1.7 5-1.7z"/><path d="M18.6 14.6l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z" opacity=".85"/></svg></span>
+      <div><div class="eyebrow">LIGHT UP CHINA</div><h1 class="app-title">点亮中国</h1></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="stat-val"><b data-stat="prov">0</b><i>/34</i></div><div class="stat-lbl">已点亮省份</div></div>
+      <div class="stat"><div class="stat-val"><b data-stat="city">0</b></div><div class="stat-lbl">点亮城市</div></div>
+      <div class="stat"><div class="stat-val"><b data-stat="pct">0</b><i>%</i></div><div class="stat-lbl">点亮率</div></div>
+      <div class="pbar"><i data-stat="bar"></i></div>
+    </div>
+    <button class="account" data-act="me" aria-label="我的账号" title="我的账号">
+      <span class="avatar" data-user="initial">·</span>
+      <span class="acc-txt"><b data-user="name">加载中</b><small data-user="sub">飞牛账号</small></span>
+    </button>
+  </header>
+
+  <main class="layout">
+    <section class="mapcard">
+      <div class="maphead">
+        <div class="mh-title"><b>中国地图</b><span>点击省份 → 开启点亮 → 下拉选城市 → 保存</span></div>
+        <div class="legend">
+          <span><i class="dot off"></i>未点亮</span><span><i class="dot part"></i>部分点亮</span><span><i class="dot full"></i>全部点亮</span>
+          <button class="link only-mobile" data-act="list">省份列表 ›</button>
+        </div>
+      </div>
+      <div class="mapbox">
+        <div class="map-stage">
+          <svg class="map-svg" viewBox="0 0 __W__ __H__" aria-label="中国地图（含南海诸岛插图）">
+            <defs>
+              <linearGradient id="gFull" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD877"/><stop offset="1" stop-color="#FF8E38"/></linearGradient>
+              <radialGradient id="gGlow" cx=".5" cy=".45" r=".55"><stop offset="0" stop-color="rgba(255,170,70,.17)"/><stop offset=".55" stop-color="rgba(255,170,70,.05)"/><stop offset="1" stop-color="rgba(255,170,70,0)"/></radialGradient>
+            </defs>
+            <ellipse cx="520" cy="360" rx="440" ry="300" fill="url(#gGlow)"/>
+            <g class="provs" data-main></g>
+            <path class="jd" d="__JD_MAIN__"/>
+            <g class="labels" data-labels></g>
+          </svg>
+          <div class="inset">
+            <svg viewBox="0 0 __IW__ __IH__" aria-hidden="true"><g class="provs" data-inset-provs></g><path class="jd" d="__JD_INSET__"/></svg>
+            <span>南海诸岛</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="side">
+      <div class="recent" data-recent></div>
+      <section class="sheet list-sheet" data-list>
+        <div class="grab"></div>
+        <div class="sh-head">
+          <div><div class="sh-title-row"><h3>省份列表</h3></div><p class="sh-sub" data-list-sub></p></div>
+          <button class="close" data-act="close" aria-label="关闭"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        </div>
+        <div class="list-grid" data-list-grid></div>
+      </section>
+    </aside>
+  </main>
+
+  <nav class="nav" aria-label="主导航">
+    <button class="tab on" data-act="tab-map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M9 4L3.6 6.2v13.4L9 17.4l6 2.2 5.4-2.2V4L15 6.2 9 4z"/><path d="M9 4v13.4m6-11.2v13.4"/></svg><span>地图</span></button>
+    <button class="tab" data-act="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.6 20c.8-3.6 3.7-5.5 7.4-5.5s6.6 1.9 7.4 5.5"/></svg><span>我的</span></button>
+  </nav>
+
+  <div class="scrim" data-act="scrim"></div>
+
+  <section class="sheet light-sheet" data-light>
+    <div class="grab"></div>
+    <div class="sh-head">
+      <div><div class="sh-title-row"><h3 data-sh="name">省份</h3><span class="pill-state" data-sh="pill">未点亮</span></div><p class="sh-sub" data-sh="sub"></p></div>
+      <button class="close" data-act="close" aria-label="关闭"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="tcard">
+      <div class="tcard-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 21s6.8-6 6.8-11.1A6.8 6.8 0 005.2 9.9C5.2 15 12 21 12 21z"/><circle cx="12" cy="9.9" r="2.4"/></svg></div>
+      <div class="tcard-txt"><b>点亮该省</b><span data-sh="tgl-sub">开启后在地图上点亮该省</span></div>
+      <button class="switch" data-act="toggle" role="switch" aria-checked="false"><i></i></button>
+    </div>
+    <div class="dd">
+      <div class="dd-head"><span class="dd-label">点亮的市</span><span class="dd-count" data-sh="count">已选 0 / 0</span></div>
+      <div class="dd-field" data-act="dd" role="button" tabindex="0">
+        <span class="dd-value" data-sh="value"></span><svg class="dd-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="dd-panel">
+        <div class="dd-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="text" data-sh="search" placeholder="搜索城市" autocomplete="off"></div>
+        <div class="dd-list" data-sh="list"></div>
+        <div class="dd-foot"><button type="button" data-act="all">全选</button><button type="button" class="mute" data-act="clear">清空</button></div>
+      </div>
+      <p class="dd-hint" data-sh="hint"><i></i></p>
+    </div>
+    <div class="sh-actions">
+      <button class="btn ghost" data-act="close">取消</button>
+      <button class="btn primary" data-act="save">点亮并保存</button>
+    </div>
+  </section>
+
+  <section class="sheet me-sheet" data-me-sheet>
+    <div class="grab"></div>
+    <div class="sh-head">
+      <div><div class="sh-title-row"><h3>我的</h3><span class="pill-state" data-me="role">飞牛账号</span></div><p class="sh-sub">点亮记录按账号独立保存</p></div>
+      <button class="close" data-act="close" aria-label="关闭"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="me-card">
+      <span class="me-avatar" data-me="initial">·</span>
+      <div class="me-id"><b data-me="name">—</b><span data-me="uid">UID —</span></div>
+    </div>
+    <div class="me-stats">
+      <div><b data-me="prov">0</b><span>已点亮省份</span></div>
+      <div><b data-me="city">0</b><span>点亮城市</span></div>
+      <div><b data-me="pct">0%</b><span>点亮率</span></div>
+    </div>
+    <p class="me-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.3 4.3L19 7.3"/></svg><span>点亮记录保存在飞牛 NAS 本地，并与当前飞牛账号绑定：换账号登录会看到各自独立的记录，同一账号在不同设备上看到的是同一份地图。</span></p>
+    <div class="sh-actions">
+      <button class="btn ghost" data-act="close">关闭</button>
+    </div>
+  </section>
+
+  <div class="toast" data-toast></div>
+
+  <div class="fatal" data-fatal>
+    <div class="fatal-card">
+      <div class="fatal-ic">!</div>
+      <h3 data-fatal="title">服务连接失败</h3>
+      <p data-fatal="desc"></p>
+      <button class="btn primary" data-act="retry">重试</button>
+    </div>
+  </div>
+</div>
+
+<script>window.__MAP_DATA__ = __MAP_DATA_JSON__;</script>
+<script>
+(function(){
+  'use strict';
+  var D = window.__MAP_DATA__;
+  var P = D.provinces;
+  var BY_AD = {};
+  P.forEach(function(p){ BY_AD[p.ad] = p; });
+  var TOTAL_PROV = P.length;
+  var OFFSET = {
+    '110000':[-2,-32], '120000':[38,14], '130000':[-2,-4], '140000':[-20,6], '310000':[8,-8],
+    '320000':[10,-22], '330000':[-30,2], '340000':[-14,-6], '350000':[-10,0], '360000':[-6,0],
+    '430000':[-8,0], '460000':[-22,4], '500000':[18,20], '620000':[8,6], '630000':[-16,-10],
+    '710000':[6,26], '810000':[30,18], '820000':[4,44]
+  };
+  // PC 端地图更大、插图更靠右，华东标签可更贴近本省
+  var OFFSET_PC = Object.assign({}, OFFSET, {'310000':[26,-6], '330000':[-10,5]});
+  var UNITS = {'110000':'个区','120000':'个区','310000':'个区','500000':'个区县','810000':'个区','710000':'个县市','820000':'个堂区'};
+  var MQ = window.matchMedia('(min-width: 1024px)');
+
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+  var IC = {
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.3 4.3L19 7.3"/></svg>',
+    spark: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 3.5l1.7 5 5 1.7-5 1.7-1.7 5-1.7-5-5-1.7 5-1.7z"/><path d="M18.6 14.6l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z" opacity=".85"/></svg>',
+    warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5"/><circle cx="12" cy="16.6" r="1.1" fill="currentColor" stroke="none"/></svg>'
+  };
+
+  var root = document.getElementById('app');
+  function $(s){ return root.querySelector(s); }
+  function $$(s){ return Array.prototype.slice.call(root.querySelectorAll(s)); }
+  root.style.setProperty('--map-ratio', String(D.W / D.H));
+
+  // 地图 path 骨架
+  (function buildMap(){
+    var main = '', inset = '';
+    P.forEach(function(p){
+      main += '<path class="prov off" data-ad="' + p.ad + '" d="' + p.d + '"/>';
+      inset += '<path class="prov off" data-ad="' + p.ad + '" d="' + p.di + '"/>';
+    });
+    $('[data-main]').innerHTML = main;
+    $('[data-inset-provs]').innerHTML = inset;
+  })();
+
+  var els = {
+    provs: $$('.prov'),
+    labels: $('[data-labels]'),
+    recent: $('[data-recent]'),
+    scrim: $('.scrim'),
+    light: $('[data-light]'),
+    list: $('[data-list]'),
+    me: $('[data-me-sheet]'),
+    listGrid: $('[data-list-grid]'),
+    listSub: $('[data-list-sub]'),
+    toast: $('[data-toast]'),
+    fatal: $('[data-fatal]'),
+    statProv: $('[data-stat="prov"]'), statCity: $('[data-stat="city"]'), statPct: $('[data-stat="pct"]'), statBar: $('[data-stat="bar"]'),
+    shName: $('[data-sh="name"]'), shPill: $('[data-sh="pill"]'), shSub: $('[data-sh="sub"]'), tglSub: $('[data-sh="tgl-sub"]'),
+    toggle: $('[data-act="toggle"]'), dd: $('.dd'), value: $('[data-sh="value"]'), count: $('[data-sh="count"]'),
+    ddList: $('[data-sh="list"]'), ddSearch: $('[data-sh="search"]'), hint: $('[data-sh="hint"]'),
+    btnSave: $('[data-act="save"]'),
+    tabs: $$('.nav .tab')
+  };
+
+  /* ---------------- 状态 ---------------- */
+  var store = {};       // ad -> null(整省) | [市名...]
+  var order = [];       // 点亮先后顺序
+  var updatedAt = '';
+  var user = null;
+  var loaded = false;
+  var saving = false;
+  var draft = null;     // { ad, on, cities:Set, wasLit, open }
+  var listOpen = false;
+  var meOpen = false;
+  var toastTimer = null;
+
+  /* ---------------- API ---------------- */
+  function apiBase(){
+    var p = location.pathname;
+    if (p.charAt(p.length - 1) === '/') p = p.slice(0, -1);
+    p = p.replace(/\/index\.html$/, '');
+    if (p === '/index.html') p = '';
+    return p;
+  }
+  function parseRes(r){
+    return r.json().catch(function(){ return {}; }).then(function(d){
+      if (!r.ok) {
+        var e = new Error((d && d.error) || ('请求失败 (' + r.status + ')'));
+        e.status = r.status;
+        throw e;
+      }
+      return d;
+    });
+  }
+  function apiGet(path){
+    return fetch(apiBase() + path, { headers: { 'Accept': 'application/json' }, cache: 'no-store' }).then(parseRes);
+  }
+  function apiSend(method, path, body){
+    return fetch(apiBase() + path, {
+      method: method,
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(body)
+    }).then(parseRes);
+  }
+
+  /* ---------------- 状态计算 ---------------- */
+  function statusOf(ad){
+    var v = store[ad];
+    if (v === undefined) return 'off';
+    var n = BY_AD[ad].cities.length;
+    if (v === null) return 'full';
+    if (!Array.isArray(v) || v.length === 0) return 'off';
+    return v.length >= n ? 'full' : 'partial';
+  }
+  function draftStatus(){
+    if (!draft || !draft.on) return 'off';
+    var n = BY_AD[draft.ad].cities.length;
+    return (draft.cities.size === 0 || draft.cities.size >= n) ? 'full' : 'partial';
+  }
+  function viewStatus(ad){ return (draft && draft.ad === ad) ? draftStatus() : statusOf(ad); }
+  function computeStats(){
+    var lit = 0, cities = 0;
+    P.forEach(function(p){
+      var s = statusOf(p.ad);
+      if (s === 'off') return;
+      lit++;
+      var v = store[p.ad];
+      cities += (v === null ? p.cities.length : v.length);
+    });
+    var pct = Math.round(lit / TOTAL_PROV * 1000) / 10;
+    return { lit: lit, cities: cities, pct: pct, pctText: (pct % 1 === 0) ? pct.toFixed(0) : pct.toFixed(1) };
+  }
+  function unitShort(ad){ return (UNITS[ad] || '个市州').replace(/^个/, ''); }
+
+  /* ---------------- 渲染 ---------------- */
+  function renderMap(){
+    els.provs.forEach(function(el){
+      var ad = el.getAttribute('data-ad');
+      var st = viewStatus(ad);
+      el.setAttribute('class', 'prov ' + st);
+      el.style.fill = st === 'full' ? 'url(#gFull)' : (st === 'partial' ? '#BE7C2F' : '');
+    });
+    var OFFS = MQ.matches ? OFFSET_PC : OFFSET;
+    var html = '';
+    P.forEach(function(p){
+      var st = viewStatus(p.ad);
+      var o = OFFS[p.ad] || [0, 0];
+      var off = (o[0] || o[1]) ? ' dx="' + o[0] + '" dy="' + o[1] + '"' : '';
+      html += '<text class="' + st + '" x="' + p.mx + '" y="' + p.my + '"' + off + '>' + p.short + '</text>';
+    });
+    els.labels.innerHTML = html;
+  }
+
+  function renderStats(){
+    var s = computeStats();
+    els.statProv.textContent = s.lit;
+    els.statCity.textContent = s.cities;
+    els.statPct.textContent = s.pctText;
+    els.statBar.style.width = (s.lit ? Math.max(s.pct, 4) : 0) + '%';
+  }
+
+  function renderRecent(){
+    var keys = order.filter(function(ad){ return BY_AD[ad] && statusOf(ad) !== 'off'; });
+    Object.keys(store).forEach(function(ad){ if (BY_AD[ad] && statusOf(ad) !== 'off' && keys.indexOf(ad) < 0) keys.push(ad); });
+    if (!keys.length) {
+      els.recent.innerHTML = '<div class="empty"><div class="empty-ic">' + IC.spark + '</div>'
+        + '<div><b>从第一块版图开始</b><p>点击地图上的任意省份，<em>下拉选择去过的城市</em>，点亮并保存。</p></div></div>'
+        + '<div class="tips">'
+        +   '<div class="tip"><i>1</i><span>点击省份</span></div>'
+        +   '<div class="tip"><i>2</i><span>下拉选城市</span></div>'
+        +   '<div class="tip"><i>3</i><span>点亮并保存</span></div>'
+        + '</div>';
+      return;
+    }
+    var items = keys.slice().reverse();
+    var cards = items.map(function(ad){
+      var p = BY_AD[ad], st = statusOf(ad), v = store[ad];
+      var n = (v === null ? p.cities.length : v.length), all = p.cities.length;
+      return '<button class="rcard ' + st + '" data-open="' + ad + '">'
+        + '<div class="rc-top"><span class="rc-name">' + p.short + '</span><span class="rc-pill">' + (st === 'full' ? '全部点亮' : '部分点亮') + '</span></div>'
+        + '<div class="rc-sub">' + n + ' / ' + all + ' ' + unitShort(ad) + '</div>'
+        + '<div class="rc-bar"><i style="width:' + Math.round(n / all * 100) + '%"></i></div>'
+        + '</button>';
+    }).join('');
+    els.recent.innerHTML = '<div class="rhead"><b>最近点亮</b><span class="rmeta"><span class="rsaved">' + IC.check + '已保存</span><span>共 ' + keys.length + ' 个省份</span></span></div><div class="rcards">' + cards + '</div>';
+  }
+
+  function buildCityList(filter){
+    if (!draft) return;
+    var f = (filter || '').trim();
+    var list = BY_AD[draft.ad].cities.filter(function(c){ return !f || c.indexOf(f) > -1; });
+    if (!list.length) {
+      els.ddList.innerHTML = '<div class="dd-empty">没有找到「' + esc(f) + '」相关的城市</div>';
+      return;
+    }
+    els.ddList.innerHTML = list.map(function(c){
+      return '<button type="button" class="dd-row' + (draft.cities.has(c) ? ' sel' : '') + '" data-city="' + esc(c) + '"><i class="cb">' + IC.check + '</i><span>' + esc(c) + '</span></button>';
+    }).join('');
+  }
+  function syncRows(){
+    Array.prototype.forEach.call(els.ddList.children, function(el){
+      var c = el.getAttribute('data-city');
+      if (c !== null) el.classList.toggle('sel', draft.cities.has(c));
+    });
+  }
+
+  function renderSheet(){
+    if (!draft) return;
+    var p = BY_AD[draft.ad], n = p.cities.length, sel = draft.cities.size, dst = draftStatus();
+    els.shName.textContent = p.name;
+    els.shSub.textContent = '下辖 ' + n + ' ' + (UNITS[p.ad] || '个市州');
+    els.shPill.textContent = dst === 'full' ? '全部点亮' : dst === 'partial' ? '部分点亮' : '未点亮';
+    els.shPill.className = 'pill-state ' + dst;
+    els.toggle.classList.toggle('on', draft.on);
+    els.toggle.setAttribute('aria-checked', draft.on ? 'true' : 'false');
+    els.tglSub.textContent = draft.on
+      ? (sel === 0 ? '已开启 · 未选城市将点亮整省' : '已开启 · 已选 ' + sel + ' 个市')
+      : '开启后在地图上点亮该省';
+
+    if (!sel) {
+      els.value.innerHTML = '<span class="ph">' + (draft.on ? '未选择城市 · 将点亮整省' : '下拉选择点亮的市（可多选）') + '</span>';
+    } else {
+      var arr = Array.from(draft.cities);
+      var show = arr.slice(0, 3);
+      els.value.innerHTML = show.map(function(c){
+        return '<span class="chip-city">' + esc(c) + '<i data-rm="' + esc(c) + '">×</i></span>';
+      }).join('') + (arr.length > 3 ? '<span class="chip-more">+' + (arr.length - 3) + '</span>' : '');
+    }
+    els.count.textContent = '已选 ' + sel + ' / ' + n;
+    els.count.classList.toggle('on', sel > 0);
+    els.dd.classList.toggle('open', !!draft.open);
+
+    var htxt;
+    if (dst === 'off') htxt = '开启「点亮该省」后可下拉选择城市';
+    else if (sel === 0) htxt = '未选择城市 · 将点亮整省';
+    else if (dst === 'full') htxt = '已选全部 ' + n + ' 个市 · 整省全部点亮';
+    else htxt = '已选 ' + sel + ' / ' + n + ' 个市 · 该省将显示为「部分点亮」';
+    els.hint.className = 'dd-hint ' + dst;
+    els.hint.innerHTML = '<i></i>' + htxt;
+
+    var label, danger = false, disabled = false;
+    if (saving) { label = '保存中…'; disabled = true; }
+    else if (draft.on) { label = draft.wasLit ? '保存修改' : '点亮并保存'; }
+    else if (draft.wasLit) { label = '取消点亮'; danger = true; }
+    else { label = '点亮并保存'; disabled = true; }
+    els.btnSave.textContent = label;
+    els.btnSave.className = 'btn primary' + (danger ? ' danger' : '');
+    els.btnSave.disabled = disabled;
+  }
+
+  function renderList(){
+    els.listSub.textContent = '共 ' + TOTAL_PROV + ' 个省级行政区 · 点击即可选择并点亮';
+    els.listGrid.innerHTML = P.map(function(p){
+      return '<button type="button" class="pchip ' + statusOf(p.ad) + '" data-pick="' + p.ad + '"><i class="sdot"></i>' + p.short + '</button>';
+    }).join('');
+  }
+
+  function renderMe(){
+    if (!user) return;
+    var name = user.username || '—';
+    var ini = String(name).trim().slice(0, 1).toUpperCase() || '·';
+    var isGw = user.source === 'gateway';
+    var role = isGw ? (user.isAdmin ? '管理员' : '成员') : '本地调试';
+    $$('[data-user="initial"]').forEach(function(e){ e.textContent = ini; });
+    $$('[data-user="name"]').forEach(function(e){ e.textContent = name; });
+    $$('[data-user="sub"]').forEach(function(e){ e.textContent = isGw ? (user.isAdmin ? '管理员' : '飞牛账号') : '本地调试'; });
+    $$('[data-me="initial"]').forEach(function(e){ e.textContent = ini; });
+    $$('[data-me="name"]').forEach(function(e){ e.textContent = name; });
+    $$('[data-me="role"]').forEach(function(e){ e.textContent = role; });
+    $$('[data-me="uid"]').forEach(function(e){
+      e.textContent = isGw ? ('UID ' + user.uid + ' · 飞牛账号') : ('UID ' + user.uid + ' · 本地调试模式（非飞牛网关）');
+    });
+    var s = computeStats();
+    $$('[data-me="prov"]').forEach(function(e){ e.textContent = s.lit + ' / ' + TOTAL_PROV; });
+    $$('[data-me="city"]').forEach(function(e){ e.textContent = s.cities; });
+    $$('[data-me="pct"]').forEach(function(e){ e.textContent = s.pctText + '%'; });
+  }
+
+  function renderAll(){ renderMap(); renderStats(); renderRecent(); renderList(); renderMe(); }
+
+  function syncOverlay(){
+    els.scrim.classList.toggle('show', !!(draft || listOpen || meOpen));
+    els.light.classList.toggle('open', !!draft);
+    els.list.classList.toggle('open', !!listOpen);
+    els.me.classList.toggle('open', !!meOpen);
+    if (els.tabs.length > 1) {
+      els.tabs[0].classList.toggle('on', !meOpen);
+      els.tabs[1].classList.toggle('on', meOpen);
+    }
+  }
+
+  function toast(msg, isErr){
+    els.toast.className = 'toast' + (isErr ? ' err' : '');
+    els.toast.innerHTML = (isErr ? IC.warn : IC.check) + '<span>' + esc(msg) + '</span>';
+    // 强制重排以便连续 toast 也能重新播放动画
+    void els.toast.offsetWidth;
+    els.toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ els.toast.classList.remove('show'); }, 2800);
+  }
+
+  function showFatal(title, desc){
+    $('[data-fatal="title"]').textContent = title;
+    $('[data-fatal="desc"]').textContent = desc;
+    els.fatal.classList.add('show');
+  }
+
+  /* ---------------- 面板开关 ---------------- */
+  function openSheet(ad, opts){
+    if (!loaded || saving || !BY_AD[ad]) return;
+    opts = opts || {};
+    var st = statusOf(ad);
+    var has = Object.prototype.hasOwnProperty.call(store, ad) && st !== 'off';
+    var preset = Array.isArray(store[ad]) ? store[ad].slice() : [];
+    if (opts.cities) { preset = opts.cities.slice(); st = 'off'; has = false; }
+    listOpen = false; meOpen = false;
+    draft = { ad: ad, on: opts.cities ? true : st !== 'off', cities: new Set(preset), wasLit: has, open: !!opts.expanded };
+    els.ddSearch.value = '';
+    buildCityList('');
+    renderSheet();
+    renderMap();
+    syncOverlay();
+  }
+  function closeLight(){
+    draft = null;
+    renderMap(); renderRecent();
+    syncOverlay();
+  }
+  function openListSheet(){
+    if (!loaded || saving) return;
+    draft = null; meOpen = false;
+    listOpen = true;
+    renderList();
+    renderMap();
+    syncOverlay();
+  }
+  function openMe(){
+    if (saving) return;
+    draft = null; listOpen = false;
+    meOpen = true;
+    renderMe();
+    renderMap();
+    syncOverlay();
+  }
+
+  /* ---------------- 保存 ---------------- */
+  function saveDraft(){
+    if (!draft || saving || !loaded) return;
+    var ad = draft.ad, p = BY_AD[ad], sel = draft.cities.size, was = draft.wasLit;
+    var next, nextOrder = order.slice();
+    var msg;
+    if (draft.on) {
+      next = Object.assign({}, store);
+      next[ad] = sel ? Array.from(draft.cities) : null;
+      nextOrder = nextOrder.filter(function(x){ return x !== ad; });
+      nextOrder.push(ad);
+      msg = was
+        ? (p.short + ' · 已保存更新' + (sel ? '（' + sel + ' 个市）' : '（整省点亮）'))
+        : (p.short + '已点亮 · ' + (sel ? '点亮 ' + sel + ' 个市' : '整省点亮'));
+    } else if (was) {
+      next = Object.assign({}, store);
+      delete next[ad];
+      nextOrder = nextOrder.filter(function(x){ return x !== ad; });
+      msg = p.short + ' · 已取消点亮';
+    } else {
+      closeLight();
+      return;
+    }
+    saving = true;
+    renderSheet();
+    apiSend('PUT', '/api/lightup', { items: next, order: nextOrder }).then(function(r){
+      store = r.items || {};
+      order = r.order || [];
+      updatedAt = r.updatedAt || '';
+      saving = false;
+      draft = null;
+      renderAll();
+      syncOverlay();
+      toast(msg);
+    }).catch(function(e){
+      saving = false;
+      renderSheet();
+      toast('保存失败：' + (e.message || '请稍后重试'), true);
+    });
+  }
+
+  /* ---------------- 事件 ---------------- */
+  root.addEventListener('click', function(e){
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var rm = t.closest('[data-rm]');
+    if (rm && draft && !saving) {
+      draft.cities.delete(rm.getAttribute('data-rm'));
+      syncRows(); renderSheet(); renderMap();
+      return;
+    }
+    var city = t.closest('[data-city]');
+    if (city && draft && !saving) {
+      var c = city.getAttribute('data-city');
+      if (draft.cities.has(c)) draft.cities.delete(c);
+      else { draft.cities.add(c); draft.on = true; }
+      syncRows(); renderSheet(); renderMap();
+      return;
+    }
+    var prov = t.closest('.prov[data-ad]');
+    if (prov) { openSheet(prov.getAttribute('data-ad')); return; }
+    var rcard = t.closest('[data-open]');
+    if (rcard) { openSheet(rcard.getAttribute('data-open')); return; }
+    var pick = t.closest('[data-pick]');
+    if (pick) { openSheet(pick.getAttribute('data-pick')); return; }
+    var el = t.closest('[data-act]');
+    if (!el) return;
+    var act = el.getAttribute('data-act');
+    if (act === 'toggle') { if (draft && !saving) { draft.on = !draft.on; renderSheet(); renderMap(); } }
+    else if (act === 'dd') { if (draft && !saving) { draft.open = !draft.open; renderSheet(); } }
+    else if (act === 'close' || act === 'scrim') {
+      if (saving) return;
+      if (draft) closeLight();
+      else if (listOpen || meOpen) { listOpen = false; meOpen = false; syncOverlay(); }
+    }
+    else if (act === 'save') saveDraft();
+    else if (act === 'list') openListSheet();
+    else if (act === 'me') {
+      if (meOpen) { meOpen = false; syncOverlay(); } else openMe();
+    }
+    else if (act === 'tab-map') {
+      if (meOpen) { meOpen = false; syncOverlay(); }
+    }
+    else if (act === 'all') {
+      if (draft && !saving) { BY_AD[draft.ad].cities.forEach(function(c){ draft.cities.add(c); }); draft.on = true; syncRows(); renderSheet(); renderMap(); }
+    }
+    else if (act === 'clear') {
+      if (draft && !saving) { draft.cities.clear(); syncRows(); renderSheet(); renderMap(); }
+    }
+    else if (act === 'retry') location.reload();
+  });
+
+  root.addEventListener('keydown', function(e){
+    if (e.key === 'Enter' || e.key === ' ') {
+      var f = e.target && e.target.closest && e.target.closest('[data-act="dd"]');
+      if (f) { e.preventDefault(); f.click(); }
+    }
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key !== 'Escape') return;
+    if (draft && !saving) closeLight();
+    else if (listOpen || meOpen) { listOpen = false; meOpen = false; syncOverlay(); }
+  });
+
+  els.ddSearch.addEventListener('input', function(){ if (draft) buildCityList(els.ddSearch.value); });
+  els.ddSearch.addEventListener('click', function(e){ e.stopPropagation(); });
+
+  function onMqChange(){
+    if (MQ.matches) listOpen = false;
+    renderMap();
+    syncOverlay();
+  }
+  if (MQ.addEventListener) MQ.addEventListener('change', onMqChange);
+  else if (MQ.addListener) MQ.addListener(onMqChange);
+
+  /* ---------------- 启动 ---------------- */
+  function boot(){
+    renderAll();
+    Promise.all([apiGet('/api/me'), apiGet('/api/lightup')]).then(function(res){
+      user = res[0] && res[0].user ? res[0].user : null;
+      var rec = res[1] || {};
+      store = (rec.items && typeof rec.items === 'object') ? rec.items : {};
+      order = Array.isArray(rec.order) ? rec.order : [];
+      updatedAt = rec.updatedAt || '';
+      loaded = true;
+      renderAll();
+    }).catch(function(e){
+      if (e && e.status === 401) {
+        showFatal('未识别到飞牛账号', '请从飞牛 fnOS 桌面打开「点亮中国」，系统会自动识别当前登录账号。');
+      } else {
+        showFatal('服务连接失败', '无法读取点亮记录：' + ((e && e.message) || '网络异常') + '。请确认应用正在运行后重试。');
+      }
+    });
+  }
+  boot();
+})();
+</script>
+</body>
+</html>
